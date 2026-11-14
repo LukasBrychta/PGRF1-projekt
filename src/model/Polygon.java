@@ -5,6 +5,7 @@ import java.util.List;
 
 public class Polygon {
     private final List<Point2D> points;
+    private boolean filled = false;
 
     public Polygon() {
         points = new ArrayList<>();
@@ -20,5 +21,11 @@ public class Polygon {
 
     public int getSize() {
         return points.size();
+    }
+    public boolean isFilled(){
+        return filled;
+    }
+    public void setFilled(boolean filled){
+        this.filled = filled;
     }
 }

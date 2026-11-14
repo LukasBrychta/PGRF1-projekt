@@ -1,5 +1,6 @@
 package controller;
 
+import fill.ScanLineFill;
 import model.Line;
 import fill.Filler;
 import fill.SeedFill;
@@ -33,6 +34,7 @@ public class Controller2D {
 
     // Fillers
     private SeedFill seedFiller;
+    private ScanLineFill scanLineFiller;
 
     private Edge edge = new Edge(300, 400, 500, 200);
 
@@ -43,6 +45,7 @@ public class Controller2D {
 
         // Fillers
         seedFiller = new SeedFill(panel.getRaster());
+        scanLineFiller = new ScanLineFill(panel.getRaster(), polygonRasterizer);
 
         polygons = new ArrayList<>();
         lines = new ArrayList<>();
@@ -58,7 +61,11 @@ public class Controller2D {
         LINE,
         POLYGON
     }
-
+    private enum FillMode{
+        SEED,
+        SCAN
+    }
+    FillMode fillMode = FillMode.SEED;
     Mode mode = Mode.LINE;
 
     private void initListeners() {
@@ -85,7 +92,7 @@ public class Controller2D {
                     }
                     polygon.addPoint(point);
                 }
-                if(e.getButton() == MouseEvent.BUTTON3) {
+                if(e.getButton() == MouseEvent.BUTTON3 && fillMode == FillMode.SEED ) {
                     seeds.add(new Point2D(e.getX(), e.getY()));
                     drawScene();
                 }
@@ -159,6 +166,7 @@ public class Controller2D {
                 if (e.getKeyChar() == 'l') {
                     System.out.print("l pressed. ");
                     if(mode == Mode.POLYGON){
+                        polygon.setFilled(fillMode == FillMode.SCAN);
                         polygons.add(polygon);
                         polygon = new Polygon();
                         mousePosition = null;
@@ -166,7 +174,16 @@ public class Controller2D {
                     }
                     mode = Mode.LINE;
                 }
+                if(e.getKeyChar() == '+' || e.getKeyChar() == '1'){
+                    fillMode = FillMode.SEED;
+                    System.out.print("Fill set to seedFill");
+                }
+                if(e.getKeyChar() == 'ě' || e.getKeyChar() == '2'){
+                    fillMode = FillMode.SCAN;
+                    System.out.print("Fill set to scanLine");
+                }
                 if (e.getKeyCode() == KeyEvent.VK_ENTER && mode == Mode.POLYGON) { //Ukládání polygou a vytvoření nového.
+                    polygon.setFilled(fillMode == FillMode.SCAN);
                     polygons.add(polygon);
                     polygon = new Polygon();
                     mousePosition = null;
@@ -183,8 +200,15 @@ public class Controller2D {
             lineRasterizer.rasterize(l); //Vykreslení hotových úseček
         }
 
+        //Vykreslení hotových polygonů
         for (Polygon p : polygons) {
-            polygonRasterizer.rasterize(p); //Vykreslení hotových polygonů
+            if(p.isFilled()){
+                scanLineFiller.setPolygon(p);
+                scanLineFiller.fill();
+            }
+            else {
+                polygonRasterizer.rasterize(p);
+            }
         }
 
         for (Point2D s : seeds){
