@@ -38,42 +38,42 @@ public class ScanLineFill implements Filler {
             }
         }
 
-        // TODO: Musíme najít min a max Y
+        //Musíme najít min a max Y
         int yMin = polygon.getPoint(0).getY();
         int yMax = yMin;
-        for(Edge e : edges){
-            if(yMax < e.getY1()) yMax = e.getY1();
-            if(yMax < e.getY2()) yMax = e.getY2();
-            if(yMin > e.getY1()) yMin = e.getY1();
-            if(yMin > e.getY2()) yMin = e.getY2();
+        for (Edge e : edges) {
+            if (yMax < e.getY1()) yMax = e.getY1();
+            if (yMax < e.getY2()) yMax = e.getY2();
+            if (yMin > e.getY1()) yMin = e.getY1();
+            if (yMin > e.getY2()) yMin = e.getY2();
         }
 
         for (int y = yMin; y <= yMax; y++) {
             List<Integer> intersections = new ArrayList<>();
 
-            // TODO: pro danou scan line se ptáme, jestli existuje
+            // pro danou scan line se ptáme, jestli existuje
             // průsečík s hranou. S jakou???? Se všema!!!
-            for(Edge edge : edges) {
-                if(edge.isIntersection(y)) {
+            for (Edge edge : edges) {
+                if (edge.isIntersection(y)) {
                     intersections.add(edge.getIntersection(y));
                 }
-                // TODO: spočítáme průsečík
-                // TODO: průsečík uložíme - do seznamu průsečů
+                // spočítáme průsečík
+                // průsečík uložíme - do seznamu průsečů
             }
 
             // Máme průsečíky
-            // TODO: Spojíme lichý se sudým
+            // Spojíme lichý se sudým
             Collections.sort(intersections);
-            for (int i = 0; i + 1 < intersections.size(); i+=2){
+            for (int i = 0; i + 1 < intersections.size(); i += 2) {
                 int xStart = intersections.get(i);
-                int xEnd = intersections.get(i+1);
-                for(int x = xStart; x <= xEnd; x++) {
+                int xEnd = intersections.get(i + 1);
+                for (int x = xStart; x <= xEnd; x++) {
                     raster.setPixel(x, y, fillColor);
                 }
             }
         }
 
-        // TODO: Obtáhneme polygon
+        // Obtáhneme polygon
         polygonRasterizer.rasterize(polygon);
 
     }

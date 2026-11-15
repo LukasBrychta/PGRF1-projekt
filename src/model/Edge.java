@@ -22,7 +22,7 @@ public class Edge {
     }
 
     public void orientate() {
-        // TODO: zařídí, že hrana směřuje dolů/nahoru, podle vašeho výběru
+        // zařídí, že hrana směřuje dolů/nahoru, podle vašeho výběru
         // má vliv na podmínku u zjišťování průsečíku
         if (y1 > y2){
             int helperX = x1;
@@ -35,14 +35,13 @@ public class Edge {
     }
 
     public boolean isIntersection(int y) {
-        // TODO: napsat podmínku, jestli existuje průsečík
-        // podmínka byla na tabuli a určitě je i v přednáškách
-        // tady probíhá zkrácení o "1 pixel"
+        // podmínka, jestli existuje průsečík
+        // tady probíhá zkrácení o "1 pixel" diky tomu, že u y porovnáváme pouze < ne <=
         return y >= y1 && y < y2;
     }
 
     public int getIntersection(int y) {
-        // TODO: spočítáme průsečík
+        // spočítáme průsečík
         float t = (float) (y - y1) /(y2-y1);
         return Math.round(x1+t*(x2-x1));
     }

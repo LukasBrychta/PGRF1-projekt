@@ -11,20 +11,25 @@ import java.util.List;
 public class HodgmanClipper {
     Polygon clipPolygon;
 
-    public HodgmanClipper(){};
-    public HodgmanClipper(Polygon clipPolygon){
+    public HodgmanClipper() {
+    }
+
+    ;
+
+    public HodgmanClipper(Polygon clipPolygon) {
         this.clipPolygon = clipPolygon;
     }
 
     public Polygon getClipPolygon() {
         return clipPolygon;
     }
-    public void setClipPolygon(Polygon polygon){
+
+    public void setClipPolygon(Polygon polygon) {
         this.clipPolygon = polygon;
     }
 
     public Polygon clip(Polygon polygonIn) {
-        if(clipPolygon == null) return polygonIn;
+        if (clipPolygon == null) return polygonIn;
         List<Edge> clipEdges = new ArrayList<>();
         List<Point2D> clipPoints = new ArrayList<>(clipPolygon.getPoints());
         List<Point2D> pointsIn = new ArrayList<>(polygonIn.getPoints());
@@ -32,15 +37,15 @@ public class HodgmanClipper {
 
         //Gausova formule
         double area = 0;
-        for(int i = 0; i < clipPoints.size(); i++){
+        for (int i = 0; i < clipPoints.size(); i++) {
             Point2D p1 = clipPoints.get(i);
             Point2D p2 = clipPoints.get((i + 1) % clipPoints.size());
             area += (double) (p2.getX() - p1.getX()) * (p2.getY() + p1.getY());
         }
         //Zjistime, zda je polygon CW nebo CCW, kdyztak otocime
-        if(area > 0) Collections.reverse(clipPoints);
+        if (area > 0) Collections.reverse(clipPoints);
 
-        for (int i = 0; i < clipPoints.size(); i++) {
+        for (int i = 0; i < clipPoints.size(); i++) { //ziskat edges z orezavaciho polygonu
             Point2D pointA = clipPoints.get(i);
             Point2D pointB = clipPoints.get((i + 1) % clipPolygon.getSize());
             Edge edge = new Edge(pointA, pointB);
@@ -49,16 +54,16 @@ public class HodgmanClipper {
 
         for (Edge e : clipEdges) {
             pointsOut.clear();
-            if(pointsIn.isEmpty()) break;
+            if (pointsIn.isEmpty()) break;
             Point2D v1 = pointsIn.getLast();
-            for(Point2D v2 : pointsIn){
-                if(isInside(e, v2)){
-                    if(!isInside(e, v1)){
-                        pointsOut.add(intersection(v1, v2, e));
+            for (Point2D v2 : pointsIn) {
+                if (isInside(e, v2)) {
+                    if (!isInside(e, v1)) {
+                        pointsOut.add(intersection(v1, v2, e)); //Zjistit prusecik mezi orezavaci hranou a body usecky polygonu
                     }
                     pointsOut.add(v2);
                 } else {
-                    if(isInside(e, v1)){
+                    if (isInside(e, v1)) {
                         pointsOut.add(intersection(v1, v2, e));
                     }
                 }
@@ -72,7 +77,7 @@ public class HodgmanClipper {
             polygon.addPoint(p);
         }
         polygon.setFilled(polygonIn.isFilled());
-        return  polygon;
+        return polygon;
     }
 
     public boolean isInside(Edge edge, Point2D point) {
@@ -99,15 +104,14 @@ public class HodgmanClipper {
 
         // 5. Porovnat znamenáko výsledku skalárního součinu (úhel)
         // rozhodnout, jestli je vlevo nebo vpravo
-        if(dot < 0){
+        if (dot < 0) {
             return false;
-        }
-        else {
+        } else {
             return true;
         }
     }
 
-    public Point2D intersection(Point2D v1, Point2D v2, Edge edge){
+    public Point2D intersection(Point2D v1, Point2D v2, Edge edge) {
         double x1 = v1.getX();
         double y1 = v1.getY();
         double x2 = v2.getX();

@@ -69,15 +69,18 @@ public class Controller2D {
         LINE,
         POLYGON
     }
-    private enum FillMode{
+
+    private enum FillMode {
         SEED,
         SCAN
     }
-    private enum ClipMode{
+
+    private enum ClipMode {
         NONE,
         COHEN_CLIPPER,
         HODGMAN_CLIPPER,
     }
+
     FillMode fillMode = FillMode.SEED;
     Mode mode = Mode.LINE;
     ClipMode clipMode = ClipMode.NONE;
@@ -117,15 +120,15 @@ public class Controller2D {
             public void mouseMoved(MouseEvent e) {
                 Point2D currentMouse = new Point2D(e.getX(), e.getY());
                 if (mode == Mode.LINE) {
-                    if(e.isShiftDown() && line.getStart() != null){
+                    if (e.isShiftDown() && line.getStart() != null) {
                         line.setEnd(snapTo45Degrees(line.getStart(), currentMouse));
                     } else
                         line.setEnd(currentMouse);
                 }
                 if (mode == Mode.POLYGON) {
                     mousePosition = new Point2D(e.getX(), e.getY()); //Mousetracking pro pružné vykreslování
-                    if(e.isShiftDown() && polygon.getSize() > 0){
-                        mousePosition =  snapTo45Degrees(polygon.getPoint(polygon.getSize()-1), currentMouse);
+                    if (e.isShiftDown() && polygon.getSize() > 0) {
+                        mousePosition = snapTo45Degrees(polygon.getPoint(polygon.getSize() - 1), currentMouse);
                     } else
                         mousePosition = currentMouse;
                 }
@@ -135,7 +138,7 @@ public class Controller2D {
 
         panel.addKeyListener(new KeyAdapter() {
             @Override
-            public void keyPressed(KeyEvent e) {
+            public void keyPressed(KeyEvent e) { //Keybindy
                 if (e.getKeyChar() == 'c') {
                     System.out.print("c pressed. ");
                     hodgmanClipper.setClipPolygon(null);
@@ -151,7 +154,7 @@ public class Controller2D {
                 }
                 if (e.getKeyChar() == 'l') {
                     System.out.print("l pressed. ");
-                    if(mode == Mode.POLYGON){
+                    if (mode == Mode.POLYGON) {
                         polygon.setFilled(fillMode == FillMode.SCAN);
                         if (clipMode == ClipMode.HODGMAN_CLIPPER && hodgmanClipper.getClipPolygon() == null) {
                             hodgmanClipper.setClipPolygon(polygon);
@@ -164,25 +167,25 @@ public class Controller2D {
                     }
                     mode = Mode.LINE;
                 }
-                if(e.getKeyChar() == '+' || e.getKeyChar() == '1'){
+                if (e.getKeyChar() == '+' || e.getKeyChar() == '1') {
                     fillMode = FillMode.SEED;
                     System.out.print("Fill set to seedFill; ");
                 }
-                if(e.getKeyChar() == 'ě' || e.getKeyChar() == '2'){
+                if (e.getKeyChar() == 'ě' || e.getKeyChar() == '2') {
                     fillMode = FillMode.SCAN;
                     System.out.print("Fill set to scanLine; ");
                 }
-                if(e.getKeyChar() == 'š' || e.getKeyChar() == '3'){
+                if (e.getKeyChar() == 'š' || e.getKeyChar() == '3') {
                     clipMode = ClipMode.COHEN_CLIPPER;
                     System.out.print("Cohen clipper; ");
                     drawScene();
                 }
-                if(e.getKeyChar() == 'č' || e.getKeyChar() == '4'){
+                if (e.getKeyChar() == 'č' || e.getKeyChar() == '4') {
                     clipMode = ClipMode.HODGMAN_CLIPPER;
                     System.out.print("Hodgman clipper; ");
                     drawScene();
                 }
-                if(e.getKeyChar() == 'é' || e.getKeyChar() == '0'){
+                if (e.getKeyChar() == 'é' || e.getKeyChar() == '0') {
                     clipMode = ClipMode.NONE;
                     System.out.print("NO clipping");
                     drawScene();
@@ -206,20 +209,20 @@ public class Controller2D {
         panel.getRaster().clear();
 
         for (Line l : lines) {
-            if(clipMode == ClipMode.COHEN_CLIPPER){
+            if (clipMode == ClipMode.COHEN_CLIPPER) {
                 Line clipL = cohenClipper.clip(l);
-                if(clipL != null) lineRasterizer.rasterize(clipL);
+                if (clipL != null) lineRasterizer.rasterize(clipL);
             } else lineRasterizer.rasterize(l);
-             //Vykreslení hotových úseček
+            //Vykreslení hotových úseček
         }
 
         //Vykreslení hotových polygonů
         for (Polygon p : polygons) {
-            if(clipMode == ClipMode.HODGMAN_CLIPPER && hodgmanClipper!= null) {
+            if (clipMode == ClipMode.HODGMAN_CLIPPER && hodgmanClipper != null) {
                 p = hodgmanClipper.clip(p);
             }
-            if(p != null){
-                if(p.isFilled()){
+            if (p != null) {
+                if (p.isFilled()) {
                     scanLineFiller.setPolygon(p);
                     scanLineFiller.fill();
                 } else {
@@ -227,20 +230,21 @@ public class Controller2D {
                 }
             }
         }
-        if(clipMode == ClipMode.COHEN_CLIPPER) {
+        if (clipMode == ClipMode.COHEN_CLIPPER) {
             lineRasterizer.setColor(0xFFFF0000);
             Polygon clipPolygon = cohenClipper.getClipPolygon();
-            polygonRasterizer.rasterize(clipPolygon);
+            polygonRasterizer.rasterize(clipPolygon); //vykresleni orezavaciho ctverce
             lineRasterizer.setColor(0xFFFFFFFF);
         }
-        if(clipMode == ClipMode.HODGMAN_CLIPPER && hodgmanClipper.getClipPolygon() != null){
+        if (clipMode == ClipMode.HODGMAN_CLIPPER && hodgmanClipper.getClipPolygon() != null) {
             lineRasterizer.setColor(0xFFFF0000);
             Polygon clipPolygon = hodgmanClipper.getClipPolygon();
-            polygonRasterizer.rasterize(clipPolygon);
+            polygonRasterizer.rasterize(clipPolygon); //vykresleni orezavaciho polygonu
             lineRasterizer.setColor(0xFFFFFFFF);
         }
 
-        for (Point2D s : seeds){
+        //jedotlivé startovní body pro seed fill
+        for (Point2D s : seeds) {
             seedFiller.setSeed(s);
             seedFiller.fill();
         }
@@ -258,18 +262,18 @@ public class Controller2D {
         panel.repaint();
     }
 
-    private Point2D snapTo45Degrees(Point2D start, Point2D end){
+    private Point2D snapTo45Degrees(Point2D start, Point2D end) {
         //Rozdilove vektory
         double dx = end.getX() - start.getX();
         double dy = end.getY() - start.getY();
         //Zjistit polomer
-        double r = Math.sqrt(dx*dx+dy*dy);
-        if(r == 0) return end;
+        double r = Math.sqrt(dx * dx + dy * dy);
+        if (r == 0) return end;
         //Uhel v radianech
         double angle = Math.atan2(dy, dx);
         //Zaokrouhlit na 45 stupnu
-        double step = Math.PI/4;
-        double snappedAngle = Math.round(angle/step)*step;
+        double step = Math.PI / 4;
+        double snappedAngle = Math.round(angle / step) * step;
         //Nove souradnice podle uhlu
         int x = start.getX() + (int) Math.round(r * Math.cos(snappedAngle));
         int y = start.getY() + (int) Math.round(r * Math.sin(snappedAngle));

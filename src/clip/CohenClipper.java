@@ -7,10 +7,10 @@ import raster.Raster;
 
 public class CohenClipper {
     Polygon clipPolygon;
-    Point2D A = new Point2D(200,450);
-    Point2D B = new Point2D(600,450);
-    Point2D C = new Point2D(600,150);
-    Point2D D = new Point2D(200,150);
+    Point2D A = new Point2D(200, 450);
+    Point2D B = new Point2D(600, 450);
+    Point2D C = new Point2D(600, 150);
+    Point2D D = new Point2D(200, 150);
     int xMin = A.getX();
     int xMax = B.getX();
     int yMin = D.getY();
@@ -20,7 +20,8 @@ public class CohenClipper {
     final int BOTTOM = 2;
     final int RIGHT = 4;
     final int LEFT = 8;
-    public CohenClipper(){
+
+    public CohenClipper() {
         Polygon polygon = new Polygon();
         polygon.addPoint(A);
         polygon.addPoint(B);
@@ -33,31 +34,32 @@ public class CohenClipper {
         return clipPolygon;
     }
 
-    public int computeBits(int x, int y){
-        int code = INSIDE;
-        if(x < xMin) code |= LEFT;
-        if(x > xMax) code |= RIGHT;
-        if(y < yMin) code |= TOP;
-        if(y > yMax) code |= BOTTOM;
+    public int computeBits(int x, int y) {
+        int code = INSIDE; //prirazeni bitovych kodu
+        if (x < xMin) code |= LEFT;
+        if (x > xMax) code |= RIGHT;
+        if (y < yMin) code |= TOP;
+        if (y > yMax) code |= BOTTOM;
         return code;
     }
 
-    public Line clip(Line line){
+    public Line clip(Line line) {
         int x1 = line.getStart().getX();
         int y1 = line.getStart().getY();
         int x2 = line.getEnd().getX();
         int y2 = line.getEnd().getY();
         int code1 = computeBits(x1, y1);
         int code2 = computeBits(x2, y2);
-        while (true){
+        while (true) {
             //body jsou uvnitr, vracim usecku
-            if((code1 | code2) == 0) return new Line(new Point2D(x1, y1), new Point2D(x2, y2));
+            if ((code1 | code2) == 0) return new Line(new Point2D(x1, y1), new Point2D(x2, y2));
             //neni uvnitr, nevracim nic
-            if((code1 & code2) != 0) return null;
+            if ((code1 & code2) != 0) return null;
             int outCode = (code1 != 0) ? code1 : code2;
             int x = 0;
             int y = 0;
 
+            //mam bod mimo okno, zjistim, za jakou je hranou a orezavam na minima nebo maxima te hrany
             if ((outCode & TOP) != 0) {
                 x = x1 + (int) Math.round((x2 - x1) * (double) (yMin - y1) / (y2 - y1));
                 y = yMin;
