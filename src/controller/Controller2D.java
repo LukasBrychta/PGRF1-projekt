@@ -1,5 +1,6 @@
 package controller;
 
+import clip.CohenClipper;
 import fill.ScanLineFill;
 import model.Line;
 import fill.Filler;
@@ -36,6 +37,9 @@ public class Controller2D {
     private SeedFill seedFiller;
     private ScanLineFill scanLineFiller;
 
+    // Clippers
+    private CohenClipper cohenClipper;
+
     private Edge edge = new Edge(300, 400, 500, 200);
 
     public Controller2D(Panel panel) {
@@ -46,6 +50,9 @@ public class Controller2D {
         // Fillers
         seedFiller = new SeedFill(panel.getRaster());
         scanLineFiller = new ScanLineFill(panel.getRaster(), polygonRasterizer);
+
+        //Clippers
+        cohenClipper = new CohenClipper();
 
         polygons = new ArrayList<>();
         lines = new ArrayList<>();
@@ -197,7 +204,9 @@ public class Controller2D {
         panel.getRaster().clear();
 
         for (Line l : lines) {
-            lineRasterizer.rasterize(l); //Vykreslení hotových úseček
+            Line clipL = cohenClipper.clip(l);
+
+            if(clipL != null) lineRasterizer.rasterize(clipL); //Vykreslení hotových úseček
         }
 
         //Vykreslení hotových polygonů
@@ -210,6 +219,8 @@ public class Controller2D {
                 polygonRasterizer.rasterize(p);
             }
         }
+        Polygon clipPolygon = cohenClipper.getClipPolygon();
+        polygonRasterizer.rasterize(clipPolygon);
 
         for (Point2D s : seeds){
             seedFiller.setSeed(s);
