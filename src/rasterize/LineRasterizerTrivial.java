@@ -19,7 +19,7 @@ public class LineRasterizerTrivial extends LineRasterizer {
         double k = dy / dx;
         double q = y1 - k * x1;
         if (x1 == x2 && y1 == y2) { //Reseni pro 1px bod
-            raster.setPixel(x1, y1, 0xFFFFFFFF);
+            raster.setPixel(x1, y1, color);
         } else if (Math.abs(k) > 1) {
             if (y1 > y2) {
                 int xx, yy;
@@ -32,12 +32,12 @@ public class LineRasterizerTrivial extends LineRasterizer {
             }
             if (x1 == x2) { //Reseni pokud je usecka vertikalni
                 for (int i = y1; i <= y2; i++) {
-                    raster.setPixel(x1, i, 0xFFFFFFFF);
+                    raster.setPixel(x1, i, color);
                 }
             } else {
                 for (int i = y1; i <= y2; i++) {
                     double x = (i - q) / k;
-                    raster.setPixel((int) Math.round(x), i, 0xFFFFFFFF);
+                    raster.setPixel((int) Math.round(x), i, color);
                 }
             }
         } else {
@@ -52,7 +52,7 @@ public class LineRasterizerTrivial extends LineRasterizer {
             }
             for (int i = x1; i <= x2; i++) {
                 double y = k * i + q;
-                raster.setPixel(i, (int) Math.round(y), 0xFFFFFFFF);
+                raster.setPixel(i, (int) Math.round(y), color);
             }
         }
     }

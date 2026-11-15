@@ -28,4 +28,7 @@ public class Polygon {
     public void setFilled(boolean filled){
         this.filled = filled;
     }
+    public List<Point2D> getPoints(){
+        return points;
+    }
 }
