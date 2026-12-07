@@ -1,5 +1,6 @@
 package solid;
 
+import transforms.Col;
 import transforms.Mat4;
 import transforms.Mat4Identity;
 import transforms.Point3D;
@@ -23,5 +24,9 @@ public abstract class Solid {
 
     public Mat4 getModel() {
         return model;
+    }
+
+    public void setModel(Mat4 model) {
+        this.model = model;
     }
 }

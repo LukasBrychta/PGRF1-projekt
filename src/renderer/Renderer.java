@@ -41,6 +41,7 @@ public class Renderer {
 //            pB = pB.mul(proj);
 
             // MVP
+            // Zamyslete se nad optimalizací
             pA = pA.mul(solid.getModel()).mul(view).mul(proj);
             pB = pB.mul(solid.getModel()).mul(view).mul(proj);
 
@@ -49,18 +50,26 @@ public class Renderer {
             // TODO: dehomogenizace
             // pozor na dělení nulou
             // Po dehomogenizaci je vhodné zavolat point.ingoreW() a dále pracovat s instancí třídy Vec3D
+            Vec3D vA = pA.mul( 1 / pA.getW()).ignoreW();
+            Vec3D vB = pB.mul( 1 / pB.getW()).ignoreW();
 
             // TODO: transformace do okna obrazovky
+            // Chce to samostatnout metodu
+            vA = vA.mul(new Vec3D(1, -1, 1))
+                    .add(new Vec3D(1, 1, 0))
+                    .mul(new Vec3D((width - 1) / 2.d, (height - 1) / 2.d, 1));
 
-            // TODO: rasterizace
-            /*
+            vB = vB.mul(new Vec3D(1, -1, 1))
+                    .add(new Vec3D(1, 1, 0))
+                    .mul(new Vec3D((width - 1) / 2.d, (height - 1) / 2.d, 1));
+
+            // rasterizace
             lineRasterizer.rasterize(
                     (int) Math.round(vA.getX()),
                     (int) Math.round(vA.getY()),
                     (int) Math.round(vB.getX()),
                     (int) Math.round(vB.getY())
             );
-             */
         }
     }
 
