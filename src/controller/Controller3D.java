@@ -4,12 +4,11 @@ import rasterize.LineRasterizer;
 import rasterize.LineRasterizerGraphics;
 import renderer.Renderer;
 import solid.*;
-import transforms.Camera;
-import transforms.Mat4;
-import transforms.Mat4PerspRH;
-import transforms.Vec3D;
+import transforms.*;
 import view.Panel;
 
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
@@ -24,6 +23,8 @@ public class Controller3D {
 
     private Camera camera;
     private Mat4 proj;
+
+    private float angle = 0f;
 
     public Controller3D(Panel panel) {
         this.panel = panel;
@@ -63,10 +64,25 @@ public class Controller3D {
     }
 
     private void initListeners() {
-        panel.addMouseListener(new MouseAdapter() {
+        panel.addKeyListener(new KeyAdapter() {
             @Override
-            public void mousePressed(MouseEvent e) {
+            public void keyPressed(KeyEvent e) {
+                if(e.getKeyCode() == KeyEvent.VK_R) {
+                    angle += 0.15f;
 
+                    Mat4 model = new Mat4Transl(-0.5, 0, 0);
+                    model = model.mul(new Mat4RotZ(angle));
+                    model = model.mul(new Mat4Transl(0.5, 0, 0));
+
+                    arrow.setModel(model);
+                }
+
+                if(e.getKeyCode() == KeyEvent.VK_A)
+                    camera = camera.left(1.5);
+
+
+                renderer.setView(camera.getViewMatrix());
+                drawScene();
             }
         });
     }
