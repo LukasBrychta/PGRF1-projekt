@@ -1,6 +1,9 @@
 package renderer;
 
+import model.Line;
+import model.Point2D;
 import rasterize.LineRasterizer;
+import rasterize.LineRasterizerTrivial;
 import solid.Solid;
 import transforms.Mat4;
 import transforms.Point3D;
@@ -8,14 +11,14 @@ import transforms.Vec3D;
 
 public class Renderer {
     private int width, height;
-    private LineRasterizer lineRasterizer;
+    private LineRasterizerTrivial lineRasterizerTrivial;
 
     private Mat4 view, proj;
 
-    public Renderer(int width, int height, LineRasterizer lineRasterizer, Mat4 view, Mat4 proj) {
+    public Renderer(int width, int height, LineRasterizerTrivial lineRasterizerTrivial, Mat4 view, Mat4 proj) {
         this.width = width;
         this.height = height;
-        this.lineRasterizer = lineRasterizer;
+        this.lineRasterizerTrivial = lineRasterizerTrivial;
         this.view = view;
         this.proj = proj;
     }
@@ -64,11 +67,14 @@ public class Renderer {
                     .mul(new Vec3D((width - 1) / 2.d, (height - 1) / 2.d, 1));
 
             // rasterizace
-            lineRasterizer.rasterize(
-                    (int) Math.round(vA.getX()),
+            Point2D A = new Point2D((int) Math.round(vA.getX()), (int) Math.round(vA.getY()));
+            Point2D B = new Point2D((int) Math.round(vB.getX()), (int) Math.round(vB.getY()));
+            lineRasterizerTrivial.rasterize(
+                    new Line(A, B)
+                    /*(int) Math.round(vA.getX()),
                     (int) Math.round(vA.getY()),
                     (int) Math.round(vB.getX()),
-                    (int) Math.round(vB.getY())
+                    (int) Math.round(vB.getY())*/
             );
         }
     }

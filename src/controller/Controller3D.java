@@ -1,7 +1,8 @@
 package controller;
 
 import rasterize.LineRasterizer;
-import rasterize.LineRasterizerGraphics;
+//import rasterize.LineRasterizerGraphics;
+import rasterize.LineRasterizerTrivial;
 import renderer.Renderer;
 import solid.*;
 import transforms.*;
@@ -15,11 +16,12 @@ import java.awt.event.MouseEvent;
 public class Controller3D {
     private final Panel panel;
     // Rasterizers
-    private LineRasterizer lineRasterizer;
+    private LineRasterizerTrivial lineRasterizerTrivial;
     // Renderers
     private Renderer renderer;
     // Solids
     private Solid arrow;
+    private Solid cube;
 
     private Camera camera;
     private Mat4 proj;
@@ -45,18 +47,19 @@ public class Controller3D {
                 );
 
         // Rasterizers
-        lineRasterizer = new LineRasterizerGraphics(panel.getRaster());
+        lineRasterizerTrivial = new LineRasterizerTrivial(panel.getRaster());
         // Renderer
         renderer = new Renderer(
                 panel.getRaster().getWidth(),
                 panel.getRaster().getHeight(),
-                lineRasterizer,
+                lineRasterizerTrivial,
                 camera.getViewMatrix(),
                 proj
         );
 
         // Solids
         arrow = new Arrow();
+        cube = new Cube();
 
         initListeners();
 
@@ -75,10 +78,17 @@ public class Controller3D {
                     model = model.mul(new Mat4Transl(0.5, 0, 0));
 
                     arrow.setModel(model);
+                    cube.setModel(model);
                 }
 
                 if(e.getKeyCode() == KeyEvent.VK_A)
-                    camera = camera.left(1.5);
+                    camera = camera.left(0.5);
+                if(e.getKeyCode() == KeyEvent.VK_D)
+                    camera = camera.right(0.5);
+                if(e.getKeyCode() == KeyEvent.VK_W)
+                    camera = camera.up(0.5);
+                if(e.getKeyCode() == KeyEvent.VK_S)
+                    camera = camera.down(0.5);
 
 
                 renderer.setView(camera.getViewMatrix());
@@ -91,6 +101,7 @@ public class Controller3D {
         panel.getRaster().clear();
 
         renderer.render(arrow);
+        renderer.render(cube);
 
         panel.repaint();
     }
