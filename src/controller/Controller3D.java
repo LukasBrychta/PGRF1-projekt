@@ -1,8 +1,7 @@
 package controller;
 
-import model.Axis;
+import solid.Axis;
 import rasterize.LineRasterizer;
-//import rasterize.LineRasterizerGraphics;
 import rasterize.LineRasterizerTrivial;
 import renderer.Renderer;
 import solid.*;
@@ -71,14 +70,14 @@ public class Controller3D {
         cube = new Cube();
         cone = new Cone(0.5, 1, 15);
         ball = new Ball(0.6, 10, 20);
-        //curve = new CurveBezier();
+        curve = new CurveBezier(cube.getVb().getFirst(), new Point3D(1, 10, -2), new Point3D(5, -2, 3), cube.getVb().get(5));
         axis = new Axis();
         solids = new ArrayList<>();
         solids.add(arrow);
         solids.add(cube);
         solids.add(cone);
         solids.add(ball);
-        //solids.add(curve);
+        solids.add(curve);
         solids.add(axis);
         selectable = new ArrayList<>();
         selectable.add(arrow);

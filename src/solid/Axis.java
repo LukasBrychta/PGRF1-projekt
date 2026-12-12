@@ -1,6 +1,5 @@
-package model;
+package solid;
 
-import solid.Solid;
 import transforms.Point3D;
 
 import java.util.ArrayList;

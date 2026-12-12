@@ -1,6 +1,6 @@
 package renderer;
 
-import model.Axis;
+import solid.Axis;
 import model.Line;
 import model.Point2D;
 import rasterize.LineRasterizerTrivial;
