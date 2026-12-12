@@ -1,4 +1,4 @@
-package solid;
+/*package solid;
 
 import transforms.Point3D;
 
@@ -18,4 +18,4 @@ public class Curve extends Solid{
     for(int i = 0;i < vb.size() - 1; i++){
         addIndices(i, i+1);
     }
-}
+}*/

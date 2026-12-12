@@ -1,5 +1,6 @@
 package controller;
 
+import model.Axis;
 import rasterize.LineRasterizer;
 //import rasterize.LineRasterizerGraphics;
 import rasterize.LineRasterizerTrivial;
@@ -12,6 +13,8 @@ import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Controller3D {
     private final Panel panel;
@@ -22,6 +25,12 @@ public class Controller3D {
     // Solids
     private Solid arrow;
     private Solid cube;
+    private Solid cone;
+    private Solid ball;
+    private Solid curve;
+    private Solid axis;
+    private List<Solid> selectable;
+    private List<Solid> solids;
 
     private Camera camera;
     private Mat4 proj;
@@ -60,6 +69,23 @@ public class Controller3D {
         // Solids
         arrow = new Arrow();
         cube = new Cube();
+        cone = new Cone(0.5, 1, 15);
+        ball = new Ball(0.6, 10, 20);
+        //curve = new CurveBezier();
+        axis = new Axis();
+        solids = new ArrayList<>();
+        solids.add(arrow);
+        solids.add(cube);
+        solids.add(cone);
+        solids.add(ball);
+        //solids.add(curve);
+        solids.add(axis);
+        selectable = new ArrayList<>();
+        selectable.add(arrow);
+        selectable.add(cube);
+        selectable.add(cone);
+        selectable.add(ball);
+        Solid selected = selectable.getFirst();
 
         initListeners();
 
@@ -77,8 +103,9 @@ public class Controller3D {
                     model = model.mul(new Mat4RotZ(angle));
                     model = model.mul(new Mat4Transl(0.5, 0, 0));
 
-                    arrow.setModel(model);
-                    cube.setModel(model);
+                    for (Solid s : selectable){
+                        s.setModel(model);
+                    }
                 }
 
                 if(e.getKeyCode() == KeyEvent.VK_A)
@@ -100,8 +127,9 @@ public class Controller3D {
     private void drawScene() {
         panel.getRaster().clear();
 
-        renderer.render(arrow);
-        renderer.render(cube);
+        for (Solid s : solids){
+            renderer.render(s);
+        }
 
         panel.repaint();
     }

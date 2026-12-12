@@ -1,14 +1,13 @@
-package solid;
+/*package solid;
 
 import transforms.Cubic;
 
 public class CurveBezier extends Solid{
     public CurveBezier(){
-        /*
+
         Point3D
         Point3D
         ...
-         */
 
         Cubic cubic = new Cubic();
 
@@ -23,4 +22,4 @@ public class CurveBezier extends Solid{
             addIndices(i, i+1);
         }
     }
-}
+}*/
