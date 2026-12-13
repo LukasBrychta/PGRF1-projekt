@@ -28,13 +28,18 @@ public class Controller3D {
     private Solid ball;
     private Solid curve;
     private Solid axis;
+    private Solid selected;
     private List<Solid> selectable;
     private List<Solid> solids;
 
     private Camera camera;
     private Mat4 proj;
+    private boolean isProj = true;
 
     private float angle = 0f;
+
+    private int X, Y;
+    private int selectedIndex = 0;
 
     public Controller3D(Panel panel) {
         this.panel = panel;
@@ -84,7 +89,7 @@ public class Controller3D {
         selectable.add(cube);
         selectable.add(cone);
         selectable.add(ball);
-        Solid selected = selectable.getFirst();
+        selected = selectable.getFirst();
 
         initListeners();
 
@@ -102,9 +107,15 @@ public class Controller3D {
                     model = model.mul(new Mat4RotZ(angle));
                     model = model.mul(new Mat4Transl(0.5, 0, 0));
 
-                    for (Solid s : selectable){
-                        s.setModel(model);
-                    }
+                    selected.setModel(model);
+                }
+
+                if(e.getKeyCode() == KeyEvent.VK_P){
+                    isProj = !isProj;
+                    changeProj();
+                }
+                if(e.getKeyCode() == KeyEvent.VK_SPACE){
+                    selected = switchSelected();
                 }
 
                 if(e.getKeyCode() == KeyEvent.VK_A)
@@ -112,10 +123,50 @@ public class Controller3D {
                 if(e.getKeyCode() == KeyEvent.VK_D)
                     camera = camera.right(0.5);
                 if(e.getKeyCode() == KeyEvent.VK_W)
-                    camera = camera.up(0.5);
+                    camera = camera.forward(0.5);
                 if(e.getKeyCode() == KeyEvent.VK_S)
+                    camera = camera.backward(0.5);
+                if(e.getKeyCode() == KeyEvent.VK_SHIFT)
+                    camera = camera.up(0.5);
+                if(e.getKeyCode() == KeyEvent.VK_CONTROL)
                     camera = camera.down(0.5);
+                if(e.getKeyCode() == KeyEvent.VK_E)
+                    camera = camera.addAzimuth(-0.5);
+                if(e.getKeyCode() == KeyEvent.VK_Q)
+                    camera = camera.addAzimuth(0.5);
 
+
+                renderer.setView(camera.getViewMatrix());
+                drawScene();
+            }
+        });
+
+        panel.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                Y = e.getY();
+                X = e.getX();
+            }
+        });
+        panel.addMouseMotionListener(new MouseAdapter() {
+            @Override
+            public void mouseDragged(MouseEvent e) {
+
+                int y = e.getY();
+                int x = e.getX();
+                if (y < Y) {
+                    camera = camera.addZenith(0.008);
+                } else if (y > Y) {
+                    camera = camera.addZenith(-0.008);
+                }
+                if (x < X) {
+                    camera = camera.addAzimuth(0.008);
+                } else if (x > X) {
+                    camera = camera.addAzimuth(-0.008);
+                }
+
+                Y = y;
+                X = x;
 
                 renderer.setView(camera.getViewMatrix());
                 drawScene();
@@ -127,9 +178,29 @@ public class Controller3D {
         panel.getRaster().clear();
 
         for (Solid s : solids){
+            if(s == selected){
+                s.setColor(0xFFFFFF00);
+            }
             renderer.render(s);
         }
 
         panel.repaint();
+    }
+
+    private void changeProj(){
+        double aspect = panel.getRaster().getHeight() / (double) panel.getRaster().getWidth();
+        if (isProj) {
+            proj = new Mat4PerspRH(Math.toRadians(90), aspect, 0.1, 100.0);
+        } else {
+            double viewWidth = 10.0;
+            proj = new Mat4OrthoRH(viewWidth, viewWidth * aspect, 0.1, 100.0);
+        }
+        renderer.setProj(proj);
+    }
+
+    private Solid switchSelected(){
+        selected.setColor(0xFFFFFFFF);
+        selectedIndex++;
+        return selectable.get((selectedIndex)%selectable.size());
     }
 }
