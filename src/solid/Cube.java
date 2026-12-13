@@ -4,21 +4,21 @@ import transforms.Point3D;
 public class Cube extends Solid {
     public Cube(){
         //vb1
-        vb.add(new Point3D(0,0, 0));
+        vb.add(new Point3D(-0.5, -0.5, -0.5));
         //vb2
-        vb.add(new Point3D(1,0, 0));
+        vb.add(new Point3D(0.5, -0.5, -0.5));
         //vb3
-        vb.add(new Point3D(1,1, 0));
+        vb.add(new Point3D(0.5,  0.5, -0.5));
         //vb4
-        vb.add(new Point3D(0,1, 0));
+        vb.add(new Point3D(-0.5,  0.5, -0.5));
         //vb5
-        vb.add(new Point3D(0,0, 1));
+        vb.add(new Point3D(-0.5, -0.5,  0.5));
         //vb6
-        vb.add(new Point3D(1,0, 1));
+        vb.add(new Point3D(0.5,  -0.5,  0.5));
         //vb7
-        vb.add(new Point3D(1,1, 1));
+        vb.add(new Point3D(0.5,  0.5,  0.5));
         //vb8
-        vb.add(new Point3D(0,1, 1));
+        vb.add(new Point3D(-0.5,  0.5,  0.5));
 
         //spodni zakladna
         ib.add(0);

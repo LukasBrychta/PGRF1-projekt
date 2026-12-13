@@ -1,9 +1,6 @@
 package solid;
 
-import transforms.Col;
-import transforms.Mat4;
-import transforms.Mat4Identity;
-import transforms.Point3D;
+import transforms.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,6 +34,30 @@ public abstract class Solid {
 
     public void setModel(Mat4 model) {
         this.model = model;
+    }
+
+    public void translateX(double x){
+        model = model.mul(new Mat4Transl(x, 0, 0));
+    }
+    public void translateY(double y){
+        model = model.mul(new Mat4Transl(0, y, 0));
+    }
+    public void translateZ(double z){
+        model = model.mul(new Mat4Transl(0, 0, z));
+    }
+
+    public void scale(double scale){
+        model = new Mat4Scale(scale).mul(model);
+    }
+
+    public void rotateX(double a){
+        model = new Mat4RotX(a).mul(model);
+    }
+    public void rotateY(double a){
+        model = new Mat4RotY(a).mul(model);
+    }
+    public void rotateZ(double a){
+        model = new Mat4RotZ(a).mul(model);
     }
 
 

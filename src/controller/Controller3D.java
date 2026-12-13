@@ -35,6 +35,7 @@ public class Controller3D {
     private Camera camera;
     private Mat4 proj;
     private boolean isProj = true;
+    private boolean isTranslating = true;
 
     private float angle = 0f;
 
@@ -100,20 +101,14 @@ public class Controller3D {
         panel.addKeyListener(new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {
-                if(e.getKeyCode() == KeyEvent.VK_R) {
-                    angle += 0.15f;
-
-                    Mat4 model = new Mat4Transl(-0.5, 0, 0);
-                    model = model.mul(new Mat4RotZ(angle));
-                    model = model.mul(new Mat4Transl(0.5, 0, 0));
-
-                    selected.setModel(model);
-                }
-
                 if(e.getKeyCode() == KeyEvent.VK_P){
                     isProj = !isProj;
                     changeProj();
                 }
+                if(e.getKeyCode() == KeyEvent.VK_M){
+                    isTranslating = !isTranslating;
+                }
+
                 if(e.getKeyCode() == KeyEvent.VK_SPACE){
                     selected = switchSelected();
                 }
@@ -135,6 +130,42 @@ public class Controller3D {
                 if(e.getKeyCode() == KeyEvent.VK_Q)
                     camera = camera.addAzimuth(0.5);
 
+                angle = 0.10f;
+                if(e.getKeyCode() == KeyEvent.VK_LEFT)
+                    if(isTranslating)
+                        selected.translateX(0.05);
+                    else
+                        selected.rotateZ(-angle);
+                if(e.getKeyCode() == KeyEvent.VK_RIGHT)
+                    if(isTranslating)
+                        selected.translateX(-0.05);
+                    else
+                        selected.rotateZ(angle);
+                if(e.getKeyCode() == KeyEvent.VK_UP)
+                    if(isTranslating)
+                        selected.translateY(0.05);
+                    else
+                        selected.rotateY(angle);
+                if(e.getKeyCode() == KeyEvent.VK_DOWN)
+                    if(isTranslating)
+                        selected.translateY(-0.05);
+                    else
+                        selected.rotateY(-angle);
+                if(e.getKeyCode() == KeyEvent.VK_PAGE_UP)
+                    if(isTranslating)
+                        selected.translateZ(0.05);
+                    else
+                        selected.rotateX(-angle);
+                if(e.getKeyCode() == KeyEvent.VK_PAGE_DOWN)
+                    if(isTranslating)
+                        selected.translateZ(-0.05);
+                    else
+                        selected.rotateX(angle);
+
+                if(e.getKeyCode() == KeyEvent.VK_ADD)
+                    selected.scale(1.5);
+                if(e.getKeyCode() == KeyEvent.VK_SUBTRACT)
+                    selected.scale(0.5);
 
                 renderer.setView(camera.getViewMatrix());
                 drawScene();
