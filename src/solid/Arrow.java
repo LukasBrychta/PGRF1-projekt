@@ -2,20 +2,20 @@ package solid;
 
 import transforms.Point3D;
 
-public class Arrow extends Solid{
+public class Arrow extends Solid {
 
     public Arrow() {
         // naplnit vb
         // v0
-        vb.add(new Point3D(0,0, 0));
+        vb.add(new Point3D(0, 0, 0));
         // v1
-        vb.add(new Point3D(0.8,0, 0));
+        vb.add(new Point3D(0.8, 0, 0));
         // v2
-        vb.add(new Point3D(0.8,-0.25, 0));
+        vb.add(new Point3D(0.8, -0.25, 0));
         // v3
-        vb.add(new Point3D(1,0, 0));
+        vb.add(new Point3D(1, 0, 0));
         // v4
-        vb.add(new Point3D(0.8,0.25, 0));
+        vb.add(new Point3D(0.8, 0.25, 0));
 
         // naplnit ib
         ib.add(0);

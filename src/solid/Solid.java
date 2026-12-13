@@ -36,28 +36,41 @@ public abstract class Solid {
         this.model = model;
     }
 
-    public void translateX(double x){
+    public void translateX(double x) {
         model = model.mul(new Mat4Transl(x, 0, 0));
     }
-    public void translateY(double y){
+
+    public void translateY(double y) {
         model = model.mul(new Mat4Transl(0, y, 0));
     }
-    public void translateZ(double z){
+
+    public void translateZ(double z) {
         model = model.mul(new Mat4Transl(0, 0, z));
     }
 
-    public void scale(double scale){
+    public void scale(double scale) {
         model = new Mat4Scale(scale).mul(model);
     }
 
-    public void rotateX(double a){
-        model = new Mat4RotX(a).mul(model);
+    public void rotateX(double a) {
+        double tx = model.get(3, 0);
+        double ty = model.get(3, 1);
+        double tz = model.get(3, 2);
+        model = model.mul(new Mat4Transl(-tx, -ty, -tz)).mul(new Mat4RotX(a)).mul(new Mat4Transl(tx, ty, tz));
     }
-    public void rotateY(double a){
-        model = new Mat4RotY(a).mul(model);
+
+    public void rotateY(double a) {
+        double tx = model.get(3, 0);
+        double ty = model.get(3, 1);
+        double tz = model.get(3, 2);
+        model = model.mul(new Mat4Transl(-tx, -ty, -tz)).mul(new Mat4RotY(a)).mul(new Mat4Transl(tx, ty, tz));
     }
-    public void rotateZ(double a){
-        model = new Mat4RotZ(a).mul(model);
+
+    public void rotateZ(double a) {
+        double tx = model.get(3, 0);
+        double ty = model.get(3, 1);
+        double tz = model.get(3, 2);
+        model = model.mul(new Mat4Transl(-tx, -ty, -tz)).mul(new Mat4RotZ(a)).mul(new Mat4Transl(tx, ty, tz));
     }
 
 

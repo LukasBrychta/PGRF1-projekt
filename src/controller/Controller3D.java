@@ -46,30 +46,15 @@ public class Controller3D {
         this.panel = panel;
 
         // vytvořím kameru
-        camera = new Camera()
-                .withPosition(new Vec3D(0.2, -1.5, 1))
-                .withAzimuth(Math.toRadians(90))
-                .withZenith(Math.toRadians(-23))
-                .withFirstPerson(true);
+        camera = new Camera().withPosition(new Vec3D(0.2, -1.5, 1)).withAzimuth(Math.toRadians(90)).withZenith(Math.toRadians(-23)).withFirstPerson(true);
 
         // vytvořím projekční matici
-        proj = new Mat4PerspRH(
-                Math.toRadians(90),
-                panel.getRaster().getHeight() / (double) panel.getRaster().getWidth(),
-                0.1,
-                100
-                );
+        proj = new Mat4PerspRH(Math.toRadians(90), panel.getRaster().getHeight() / (double) panel.getRaster().getWidth(), 0.1, 100);
 
         // Rasterizers
         lineRasterizerTrivial = new LineRasterizerTrivial(panel.getRaster());
         // Renderer
-        renderer = new Renderer(
-                panel.getRaster().getWidth(),
-                panel.getRaster().getHeight(),
-                lineRasterizerTrivial,
-                camera.getViewMatrix(),
-                proj
-        );
+        renderer = new Renderer(panel.getRaster().getWidth(), panel.getRaster().getHeight(), lineRasterizerTrivial, camera.getViewMatrix(), proj);
 
         // Solids
         arrow = new Arrow();
@@ -101,71 +86,43 @@ public class Controller3D {
         panel.addKeyListener(new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {
-                if(e.getKeyCode() == KeyEvent.VK_P){
+                if (e.getKeyCode() == KeyEvent.VK_P) {
                     isProj = !isProj;
                     changeProj();
                 }
-                if(e.getKeyCode() == KeyEvent.VK_M){
+                if (e.getKeyCode() == KeyEvent.VK_M) {
                     isTranslating = !isTranslating;
                 }
 
-                if(e.getKeyCode() == KeyEvent.VK_SPACE){
+                if (e.getKeyCode() == KeyEvent.VK_SPACE) {
                     selected = switchSelected();
                 }
 
-                if(e.getKeyCode() == KeyEvent.VK_A)
-                    camera = camera.left(0.5);
-                if(e.getKeyCode() == KeyEvent.VK_D)
-                    camera = camera.right(0.5);
-                if(e.getKeyCode() == KeyEvent.VK_W)
-                    camera = camera.forward(0.5);
-                if(e.getKeyCode() == KeyEvent.VK_S)
-                    camera = camera.backward(0.5);
-                if(e.getKeyCode() == KeyEvent.VK_SHIFT)
-                    camera = camera.up(0.5);
-                if(e.getKeyCode() == KeyEvent.VK_CONTROL)
-                    camera = camera.down(0.5);
-                if(e.getKeyCode() == KeyEvent.VK_E)
-                    camera = camera.addAzimuth(-0.5);
-                if(e.getKeyCode() == KeyEvent.VK_Q)
-                    camera = camera.addAzimuth(0.5);
+                if (e.getKeyCode() == KeyEvent.VK_A) camera = camera.left(0.5);
+                if (e.getKeyCode() == KeyEvent.VK_D) camera = camera.right(0.5);
+                if (e.getKeyCode() == KeyEvent.VK_W) camera = camera.forward(0.5);
+                if (e.getKeyCode() == KeyEvent.VK_S) camera = camera.backward(0.5);
+                if (e.getKeyCode() == KeyEvent.VK_SHIFT) camera = camera.up(0.5);
+                if (e.getKeyCode() == KeyEvent.VK_CONTROL) camera = camera.down(0.5);
+                if (e.getKeyCode() == KeyEvent.VK_E) camera = camera.addAzimuth(-0.1);
+                if (e.getKeyCode() == KeyEvent.VK_Q) camera = camera.addAzimuth(0.1);
 
                 angle = 0.10f;
-                if(e.getKeyCode() == KeyEvent.VK_LEFT)
-                    if(isTranslating)
-                        selected.translateX(0.05);
-                    else
-                        selected.rotateZ(-angle);
-                if(e.getKeyCode() == KeyEvent.VK_RIGHT)
-                    if(isTranslating)
-                        selected.translateX(-0.05);
-                    else
-                        selected.rotateZ(angle);
-                if(e.getKeyCode() == KeyEvent.VK_UP)
-                    if(isTranslating)
-                        selected.translateY(0.05);
-                    else
-                        selected.rotateY(angle);
-                if(e.getKeyCode() == KeyEvent.VK_DOWN)
-                    if(isTranslating)
-                        selected.translateY(-0.05);
-                    else
-                        selected.rotateY(-angle);
-                if(e.getKeyCode() == KeyEvent.VK_PAGE_UP)
-                    if(isTranslating)
-                        selected.translateZ(0.05);
-                    else
-                        selected.rotateX(-angle);
-                if(e.getKeyCode() == KeyEvent.VK_PAGE_DOWN)
-                    if(isTranslating)
-                        selected.translateZ(-0.05);
-                    else
-                        selected.rotateX(angle);
+                if (e.getKeyCode() == KeyEvent.VK_LEFT) if (isTranslating) selected.translateX(-0.05);
+                else selected.rotateZ(-angle);
+                if (e.getKeyCode() == KeyEvent.VK_RIGHT) if (isTranslating) selected.translateX(0.05);
+                else selected.rotateZ(angle);
+                if (e.getKeyCode() == KeyEvent.VK_UP) if (isTranslating) selected.translateY(0.05);
+                else selected.rotateX(-angle);
+                if (e.getKeyCode() == KeyEvent.VK_DOWN) if (isTranslating) selected.translateY(-0.05);
+                else selected.rotateX(angle);
+                if (e.getKeyCode() == KeyEvent.VK_PAGE_UP) if (isTranslating) selected.translateZ(0.05);
+                else selected.rotateY(-angle);
+                if (e.getKeyCode() == KeyEvent.VK_PAGE_DOWN) if (isTranslating) selected.translateZ(-0.05);
+                else selected.rotateY(angle);
 
-                if(e.getKeyCode() == KeyEvent.VK_ADD)
-                    selected.scale(1.5);
-                if(e.getKeyCode() == KeyEvent.VK_SUBTRACT)
-                    selected.scale(0.5);
+                if (e.getKeyCode() == KeyEvent.VK_ADD || e.getKeyCode() == KeyEvent.VK_1) selected.scale(1.5);
+                if (e.getKeyCode() == KeyEvent.VK_SUBTRACT || e.getKeyCode() == KeyEvent.VK_MINUS) selected.scale(0.5);
 
                 renderer.setView(camera.getViewMatrix());
                 drawScene();
@@ -206,10 +163,14 @@ public class Controller3D {
     }
 
     private void drawScene() {
-        panel.getRaster().clear();
 
-        for (Solid s : solids){
-            if(s == selected){
+        solids.remove(curve);
+        curve = new CurveBezier(cube.getVb().getFirst().mul(cube.getModel()), new Point3D(1, 10, -2), new Point3D(5, -2, 3), cube.getVb().get(5).mul(cube.getModel()));
+        solids.add(curve);
+
+        panel.getRaster().clear();
+        for (Solid s : solids) {
+            if (s == selected) {
                 s.setColor(0xFFFFFF00);
             }
             renderer.render(s);
@@ -218,7 +179,7 @@ public class Controller3D {
         panel.repaint();
     }
 
-    private void changeProj(){
+    private void changeProj() {
         double aspect = panel.getRaster().getHeight() / (double) panel.getRaster().getWidth();
         if (isProj) {
             proj = new Mat4PerspRH(Math.toRadians(90), aspect, 0.1, 100.0);
@@ -229,9 +190,9 @@ public class Controller3D {
         renderer.setProj(proj);
     }
 
-    private Solid switchSelected(){
+    private Solid switchSelected() {
         selected.setColor(0xFFFFFFFF);
         selectedIndex++;
-        return selectable.get((selectedIndex)%selectable.size());
+        return selectable.get((selectedIndex) % selectable.size());
     }
 }

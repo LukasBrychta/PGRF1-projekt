@@ -31,22 +31,12 @@ public class Renderer {
                 ? view.mul(proj)
                 : solid.getModel().mul(view).mul(proj);
 
-        for(int i = 0; i < solid.getIb().size() - 1; i += 2) {
+        for (int i = 0; i < solid.getIb().size() - 1; i += 2) {
             int indexA = solid.getIb().get(i);
             int indexB = solid.getIb().get(i + 1);
 
             Point3D pA = solid.getVb().get(indexA);
             Point3D pB = solid.getVb().get(indexB);
-
-//            // Model space -> world space
-//            pA = pA.mul(solid.getModel());
-//            pB = pB.mul(solid.getModel());
-//            // World space -> view space
-//            pA = pA.mul(view);
-//            pB = pB.mul(view);
-//            // View space -> clip space
-//            pA = pA.mul(proj);
-//            pB = pB.mul(proj);
 
             // MVP
             // Zamyslete se nad optimalizací -> MVP matice staci vypocitat jednou
@@ -55,7 +45,7 @@ public class Renderer {
 
             // TODO: ořezání
 
-            if(!isInside(pA) || !isInside(pB)){
+            if (!isInside(pA) || !isInside(pB)) {
                 continue;
             }
 
@@ -64,15 +54,13 @@ public class Renderer {
             // pozor na dělení nulou
             Optional<Vec3D> optA = pA.dehomog();
             Optional<Vec3D> optB = pB.dehomog();
-            if(optA.isEmpty() || optB.isEmpty()){
+            if (optA.isEmpty() || optB.isEmpty()) {
                 continue;
             }
 
             // Po dehomogenizaci je vhodné zavolat point.ingoreW() a dále pracovat s instancí třídy Vec3D
             Vec3D vA = optA.get();
             Vec3D vB = optB.get();
-            vA = pA.mul( 1 / pA.getW()).ignoreW();
-            vB = pB.mul( 1 / pB.getW()).ignoreW();
 
             // TODO: transformace do okna obrazovky
             // Chce to samostatnout metodu
@@ -103,15 +91,15 @@ public class Renderer {
         this.proj = proj;
     }
 
-    private boolean isInside(Point3D point){
+    private boolean isInside(Point3D point) {
         double x = point.getX();
         double y = point.getY();
         double z = point.getZ();
         double w = point.getW();
 
-        if(w>0){
-            if (x >= -w && x<= w) {
-                if (y >= -w && y<= w) {
+        if (w > 0) {
+            if (x >= -w && x <= w) {
+                if (y >= -w && y <= w) {
                     return z >= 0 && z <= w;
                 }
                 return false;
@@ -121,7 +109,7 @@ public class Renderer {
         return false;
     }
 
-    private Vec3D toWindow(Vec3D v){
-        return v.mul(new Vec3D(1,-1,1)).add(new Vec3D(1,1,0)).mul(new Vec3D((width - 1) / 2.0, (height - 1) / 2.0, 1));
+    private Vec3D toWindow(Vec3D v) {
+        return v.mul(new Vec3D(1, -1, 1)).add(new Vec3D(1, 1, 0)).mul(new Vec3D((width - 1) / 2.0, (height - 1) / 2.0, 1));
     }
 }

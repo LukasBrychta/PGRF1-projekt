@@ -7,11 +7,12 @@ import java.util.List;
 
 public class Axis extends Solid {
     private final List<Integer> colors = new ArrayList<>();
-    public Axis(){
-        vb.add(new Point3D(0,0,0));
-        vb.add(new Point3D(1,0,0)); //x
-        vb.add(new Point3D(0,1,0)); //y
-        vb.add(new Point3D(0,0,1)); //z
+
+    public Axis() {
+        vb.add(new Point3D(0, 0, 0));
+        vb.add(new Point3D(2, 0, 0)); //x
+        vb.add(new Point3D(0, 2, 0)); //y
+        vb.add(new Point3D(0, 0, 2)); //z
 
         ib.add(0);
         ib.add(1);
@@ -24,7 +25,8 @@ public class Axis extends Solid {
         colors.add(0xFF00FF00);
         colors.add(0xFF0000FF);
     }
-    public int getColor(int index){
+
+    public int getColor(int index) {
         return colors.get(index);
     }
 }
